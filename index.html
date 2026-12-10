@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>kuro.reseller/dashboard/official</title>
+<style>
+  :root {
+    --bg: #0b0d11;
+    --surface: #12151c;
+    --card: #171b24;
+    --input: #1e232e;
+    --border: #272d3b;
+    --text: #f1f5f9;
+    --sub: #94a3b8;
+    --muted: #64748b;
+
+    --c-gen: #e66c5c;
+    --c-keys: #38bdf8;
+    --c-res: #a855f7;
+    --c-set: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.4; }
+  button, input, select { font-family: inherit; }
+
+  .logo-sm {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: #1c2029; border: 1px solid #2e3545;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .logo-lg { width: 56px; height: 56px; border-radius: 15px; border-color: rgba(230,108,92,0.4); }
+
+  #loginScreen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: radial-gradient(circle at top, rgba(230,108,92,0.14), transparent 55%), var(--bg);
+  }
+  .login-box {
+    width: 100%; max-width: 350px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 16px; padding: 24px 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .login-head { text-align: center; margin-bottom: 20px; }
+  .login-head h1 { font-size: 19px; font-weight: 800; margin-top: 10px; letter-spacing: 0.5px; }
+  .login-head h1 span { color: var(--c-gen); }
+  .login-head p { font-size: 11px; color: var(--sub); margin-top: 2px; }
+
+  .fg { margin-bottom: 12px; }
+  .fg label { display: block; font-size: 10px; font-weight: 700; color: var(--sub); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .fc {
+    width: 100%; padding: 9px 11px; background: var(--input);
+    border: 1px solid var(--border); border-radius: 8px; color: var(--text);
+    font-size: 13px; outline: none; transition: 0.15s;
+  }
+  .fc:focus { border-color: var(--c-gen); }
+
+  .btn {
+    padding: 9px 13px; border: none; border-radius: 8px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: 0.15s; white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-full { width: 100%; padding: 10px; font-size: 13px; }
+  .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+  .btn-gen { background: var(--c-gen); color: #fff; }
+  .btn-res { background: var(--c-res); color: #fff; }
+  .btn-set { background: var(--c-set); color: #111; }
+  .btn-out { background: var(--input); border: 1px solid var(--border); color: var(--text); }
+  .btn-green { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .btn-red { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+  .btn-amber { background: rgba(245,158,11,0.15); color: var(--c-set); border: 1px solid rgba(245,158,11,0.3); }
+  .btn-cyan { background: rgba(56,189,248,0.15); color: var(--c-keys); border: 1px solid rgba(56,189,248,0.3); }
+
+  #appShell { display: none; }
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(18, 21, 28, 0.92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border); padding: 8px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand-name { font-size: 14px; font-weight: 800; letter-spacing: 0.3px; }
+  .brand-name span { color: var(--c-gen); }
+  .role-tag {
+    font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px;
+    background: rgba(230,108,92,0.16); color: var(--c-gen); text-transform: uppercase;
+  }
+  .top-right { display: flex; align-items: center; gap: 6px; }
+  .bal-chip {
+    background: var(--input); border: 1px solid var(--border);
+    padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .bal-chip b { color: var(--green); }
+
+  .nav-bar {
+    display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .nav-pill {
+    padding: 6px 11px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--card); color: var(--sub); font-size: 11px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+    transition: 0.15s;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+  .nav-pill[data-color="gen"].active { background: rgba(230,108,92,0.16); color: var(--c-gen); border-color: var(--c-gen); }
+  .nav-pill[data-color="keys"].active { background: rgba(56,189,248,0.16); color: var(--c-keys); border-color: var(--c-keys); }
+  .nav-pill[data-color="res"].active { background: rgba(168,85,247,0.16); color: var(--c-res); border-color: var(--c-res); }
+  .nav-pill[data-color="set"].active { background: rgba(245,158,11,0.16); color: var(--c-set); border-color: var(--c-set); }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 12px; }
+  .sec { display: none; }
+  .sec.active { display: block; }
+
+  .res-banner {
+    padding: 9px 12px; border-radius: 9px; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-size: 12px; font-weight: 700;
+  }
+  .res-banner.on { background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35); color: var(--green); }
+  .res-banner.off { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4); color: var(--c-set); }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 8px; margin-bottom: 12px;
+  }
+  .st-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 11px; border-left: 3px solid var(--border);
+  }
+  .st-box.c-gen { border-left-color: var(--c-gen); }
+  .st-box.c-green { border-left-color: var(--green); }
+  .st-box.c-amber { border-left-color: var(--c-set); }
+  .st-box.c-red { border-left-color: var(--red); }
+  .st-box.c-res { border-left-color: var(--c-res); }
+  .st-lbl { font-size: 10px; color: var(--sub); font-weight: 600; text-transform: uppercase; }
+  .st-num { font-size: 18px; font-weight: 800; margin-top: 2px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; margin-bottom: 12px;
+    border-top: 2px solid var(--border);
+  }
+  .card.top-gen { border-top-color: var(--c-gen); }
+  .card.top-keys { border-top-color: var(--c-keys); }
+  .card.top-res { border-top-color: var(--c-res); }
+  .card.top-set { border-top-color: var(--c-set); }
+
+  .card-hd {
+    font-size: 13px; font-weight: 800; margin-bottom: 11px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  }
+  .grid-compact { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 9px; }
+
+  .dur-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+  .dur-chip {
+    padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--input); color: var(--sub); font-size: 11px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .dur-chip span { background: rgba(255,255,255,0.08); padding: 0 5px; border-radius: 4px; font-size: 10px; }
+  .dur-chip.active { background: var(--c-keys); color: #09111a; border-color: var(--c-keys); }
+  .dur-chip.active span { background: rgba(0,0,0,0.2); color: #000; }
+
+  .tbl-box { overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--surface); }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { background: var(--input); color: var(--sub); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+  tr:last-child td { border-bottom: none; }
+
+  .code-pill {
+    font-family: monospace; font-size: 12px; font-weight: 700;
+    background: var(--input); padding: 3px 7px; border-radius: 5px;
+    border: 1px solid var(--border); color: var(--c-keys);
+  }
+  .tag { padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 800; display: inline-block; }
+  .t-ok { background: rgba(16,185,129,0.15); color: var(--green); }
+  .t-wait { background: rgba(245,158,11,0.15); color: var(--c-set); }
+  .t-rev { background: rgba(148,163,184,0.15); color: var(--sub); }
+  .t-ban { background: rgba(239,68,68,0.15); color: var(--red); }
+  .t-dur { background: rgba(56,189,248,0.14); color: var(--c-keys); }
+
+  .acts { display: flex; gap: 4px; flex-wrap: nowrap; }
+
+  .out-box {
+    margin-top: 10px; background: var(--input); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px; display: none;
+  }
+  .out-box textarea {
+    width: 100%; background: transparent; border: none; color: var(--green);
+    font-family: monospace; font-size: 12px; min-height: 60px; outline: none;
+  }
+
+  #toast {
+    position: fixed; bottom: 16px; right: 16px; z-index: 99;
+    background: #1c212b; color: #fff; border-left: 3px solid var(--c-gen);
+    padding: 9px 14px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.6); display: none;
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="kuro-k">
+      <path d="M22 14 L44 28 L44 43 L34 49 L34 61 L44 67 L44 82 L22 96 C20 97 18 96 18 93 L18 17 C18 14 20 13 22 14 Z" fill="#e66c5c"/>
+      <path d="M51 45 L71 31 L91 31 L63 51 C61 52 61 54 63 55 L93 85 L71 85 L51 64 L41 59 L41 50 Z" fill="#e66c5c"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-head">
+      <div class="logo-sm logo-lg">
+        <svg viewBox="0 0 110 110" width="40" height="40"><use href="#kuro-k"/></svg>
+      </div>
+      <h1>kuro.<span>reseller</span></h1>
+      <p>Official Dashboard & License Portal</p>
+    </div>
+    <form id="loginForm" autocomplete="off">
+      <div class="fg">
+        <label>User ID</label>
+        <input type="text" id="loginUser" class="fc" autocomplete="off" required>
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <input type="password" id="loginPass" class="fc" autocomplete="new-password" required>
+      </div>
+      <button type="submit" class="btn btn-gen btn-full">Login</button>
+    </form>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="appShell">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo-sm">
+        <svg viewBox="0 0 110 110" width="24" height="24"><use href="#kuro-k"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">kuro.<span>reseller</span></div>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <span class="role-tag" id="roleBadge">ADMIN</span>
+          <span style="font-size:11px;color:var(--sub);font-weight:600;" id="loggedUserLabel">@soheladmin</span>
+        </div>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="bal-chip">Bal: <b id="balanceDisplay">∞</b></div>
+      <button class="btn btn-xs btn-out" id="btnExport" onclick="exportBackup()">JSON</button>
+      <button class="btn btn-xs btn-red" onclick="logout()">Exit</button>
+    </div>
+  </div>
+
+  <!-- COLOR-CODED COMPACT NAV -->
+  <div class="nav-bar">
+    <button class="nav-pill active" data-color="gen" onclick="switchTab('tabGen', this)">
+      <span class="dot" style="background:var(--c-gen)"></span> Generate Key
+    </button>
+    <button class="nav-pill" data-color="keys" onclick="switchTab('tabKeys', this)">
+      <span class="dot" style="background:var(--c-keys)"></span> Keys Manager
+    </button>
+    <button class="nav-pill" data-color="res" id="navResellers" onclick="switchTab('tabResellers', this)">
+      <span class="dot" style="background:var(--c-res)"></span> Resellers
+    </button>
+    <button class="nav-pill" data-color="set" id="navSettings" onclick="switchTab('tabSettings', this)">
+      <span class="dot" style="background:var(--c-set)"></span> Rates & Admin
+    </button>
+  </div>
+
+  <div class="wrap">
+    <!-- RESELLER ACTIVATION BANNER -->
+    <div id="resellerStatusBanner" class="res-banner off" style="display:none;"></div>
+
+    <!-- COMPACT STATS -->
+    <div class="stats-row">
+      <div class="st-box c-gen">
+        <div class="st-lbl">Total Keys</div>
+        <div class="st-num" style="color:var(--c-gen)" id="statTotalKeys">0</div>
+      </div>
+      <div class="st-box c-green">
+        <div class="st-lbl">Valid in App</div>
+        <div class="st-num" style="color:var(--green)" id="statActiveKeys">0</div>
+      </div>
+      <div class="st-box c-amber">
+        <div class="st-lbl">Not Activated</div>
+        <div class="st-num" style="color:var(--c-set)" id="statPendingKeys">0</div>
+      </div>
+      <div class="st-box c-red">
+        <div class="st-lbl">Revoked / Ban</div>
+        <div class="st-num" style="color:var(--red)" id="statBlockedKeys">0</div>
+      </div>
+      <div class="st-box c-res" id="statResellerCard">
+        <div class="st-lbl">Resellers</div>
+        <div class="st-num" style="color:var(--c-res)" id="statResellers">0</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: KEY GENERATOR -->
+    <div id="tabGen" class="sec active">
+      <div class="card top-gen">
+        <div class="card-hd">
+          <span style="color:var(--c-gen)">+ Generate License Key</span>
+          <span style="font-size:11px;color:var(--sub);" id="genCostHint">Unlimited Balance</span>
+        </div>
+        <div class="grid-compact">
+          <div class="fg">
+            <label>Duration</label>
+            <select id="keyDuration" class="fc" onchange="updateCostPreview()">
+              <option value="1">1 Day</option>
+              <option value="3">3 Days</option>
+              <option value="7">7 Days</option>
+              <option value="15">15 Days</option>
+              <option value="30">30 Days</option>
+              <option value="90">90 Days</option>
+              <option value="lifetime">Lifetime</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Devices</label>
+            <select id="keyDevices" class="fc">
+              <option value="1">1 Device</option>
+              <option value="2">2 Devices</option>
+              <option value="5">5 Devices</option>
+              <option value="Unlimited">Unlimited</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Qty (1-50)</label>
+            <input type="number" id="keyQty" class="fc" value="1" min="1" max="50" oninput="updateCostPreview()">
+          </div>
+          <div class="fg">
+            <label>Note (Optional)</label>
+            <input type="text" id="keyNote" class="fc" placeholder="Client name">
+          </div>
+        </div>
+        <button class="btn btn-gen btn-full" onclick="generateKeys()">Generate Key(s)</button>
+
+        <div class="out-box" id="genOutputBox">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <span style="font-size:11px;font-weight:700;color:var(--green);" id="genOutputLabel">Generated:</span>
+            <button class="btn btn-xs btn-green" onclick="copyGenerated()">Copy All</button>
+          </div>
+          <textarea id="genOutputText" readonly></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: KEYS MANAGER BY DURATION -->
+    <div id="tabKeys" class="sec">
+      <div class="card top-keys">
+        <div class="card-hd">
+          <span style="color:var(--c-keys)">Generated Keys (Duration Wise)</span>
+          <input type="text" id="searchKeyInput" class="fc" style="max-width:190px;padding:5px 9px;font-size:12px;" placeholder="Search key / HWID..." oninput="renderKeysTable()">
+        </div>
+
+        <div class="dur-bar">
+          <button class="dur-chip active" onclick="setDurationFilter('all', this)">All <span id="cnt-all">0</span></button>
+          <button class="dur-chip" onclick="setDurationFilter('1', this)">1D <span id="cnt-1">0</span></button>
+          <button class="dur-chip" onclick="setDurationFilter('3', this)">3D <span id="cnt-3">0</span></button>
+          <button class="dur-chip" onclick="setDurationFilter('7', this)">7D <span id="cnt-7">0</span></button>
+          <button class="dur-chip" onclick="setDurationFilter('15', this)">15D <span id="cnt-15">0</span></button>
+          <button class="dur-chip" onclick="setDurationFilter('30', this)">30D <span id="cnt-30">0</span></button>
+          <button class="dur-chip" onclick="setDurationFilter('90', this)">90D <span id="cnt-90">0</span></button>
+          <button class="dur-chip" onclick="setDurationFilter('lifetime', this)">Lifetime <span id="cnt-lifetime">0</span></button>
+        </div>
+
+        <div class="tbl-box">
+          <table>
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Plan</th>
+                <th>App Status</th>
+                <th>Device</th>
+                <th>By</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="keysTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: RESELLERS MANAGEMENT (ADMIN ONLY) -->
+    <div id="tabResellers" class="sec">
+      <div class="card top-res">
+        <div class="card-hd"><span style="color:var(--c-res)">+ Add New Reseller</span></div>
+        <div class="grid-compact">
+          <div class="fg">
+            <label>User ID</label>
+            <input type="text" id="newResId" class="fc" placeholder="seller_id">
+          </div>
+          <div class="fg">
+            <label>Password</label>
+            <input type="text" id="newResPass" class="fc" placeholder="password">
+          </div>
+          <div class="fg">
+            <label>Balance (₹)</label>
+            <input type="number" id="newResBal" class="fc" value="500" min="0">
+          </div>
+          <div class="fg">
+            <label>Status</label>
+            <select id="newResActive" class="fc">
+              <option value="false">Not Activated</option>
+              <option value="true">Activated</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-res" onclick="createReseller()">Create Reseller</button>
+      </div>
+
+      <div class="card top-res">
+        <div class="card-hd"><span style="color:var(--c-res)">Resellers List & Activation Control</span></div>
+        <div class="tbl-box">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Pass</th>
+                <th>Balance</th>
+                <th>Keys</th>
+                <th>Activation</th>
+                <th>Access</th>
+                <th>Controls</th>
+              </tr>
+            </thead>
+            <tbody id="resellersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: RATES & ADMIN SETTINGS (ADMIN ONLY) -->
+    <div id="tabSettings" class="sec">
+      <div class="card top-set">
+        <div class="card-hd"><span style="color:var(--c-set)">Reseller Key Rates (₹)</span></div>
+        <div class="grid-compact" id="pricingInputs"></div>
+        <button class="btn btn-set" style="margin-top:6px;" onclick="savePricing()">Save Rates</button>
+      </div>
+
+      <div class="card top-set">
+        <div class="card-hd"><span style="color:var(--c-set)">Admin Login Credentials</span></div>
+        <div class="grid-compact">
+          <div class="fg">
+            <label>Admin ID</label>
+            <input type="text" id="setAdminId" class="fc">
+          </div>
+          <div class="fg">
+            <label>Admin Password</label>
+            <input type="text" id="setAdminPass" class="fc">
+          </div>
+        </div>
+        <button class="btn btn-set" onclick="saveAdminCreds()">Update Login</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const DURATIONS = ['1', '3', '7', '15', '30', '90', 'lifetime'];
+  const DUR_LABELS = {
+    '1': '1 Day', '3': '3 Days', '7': '7 Days',
+    '15': '15 Days', '30': '30 Days', '90': '90 Days', 'lifetime': 'Lifetime'
+  };
+
+  // Fixed Permanent Default Reseller with Unlimited Balance & Always Deactivated
+  const FIXED_DEACTIVATED_RESELLER = {
+    id: 'kuro_seller',
+    pass: 'seller786',
+    balance: 'unlimited',
+    activated: false,
+    banned: false,
+    lockedDeactivated: true
+  };
+
+  const DEFAULT_STATE = {
+    admin: { id: 'soheladmin', pass: 'skadmin' },
+    prices: { '1': 30, '3': 70, '7': 130, '15': 220, '30': 380, '90': 850, 'lifetime': 1600 },
+    resellers: [ { ...FIXED_DEACTIVATED_RESELLER } ],
+    keys: []
+  };
+
+  let state = JSON.parse(localStorage.getItem('kuro_engine_db_v4')) || DEFAULT_STATE;
+
+  // Ensure fixed reseller is always present, unlimited, and deactivated
+  function enforceFixedReseller() {
+    const idx = state.resellers.findIndex(r => r.id === FIXED_DEACTIVATED_RESELLER.id);
+    if (idx === -1) {
+      state.resellers.unshift({ ...FIXED_DEACTIVATED_RESELLER });
+    } else {
+      state.resellers[idx].balance = 'unlimited';
+      state.resellers[idx].activated = false;
+      state.resellers[idx].lockedDeactivated = true;
+    }
+  }
+  enforceFixedReseller();
+
+  let session = JSON.parse(sessionStorage.getItem('kuro_session_v4')) || null;
+  let currentDurFilter = 'all';
+
+  function saveState() {
+    enforceFixedReseller();
+    localStorage.setItem('kuro_engine_db_v4', JSON.stringify(state));
+    refreshUI();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(window._t);
+    window._t = setTimeout(() => { t.style.display = 'none'; }, 2500);
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value.trim();
+
+    if (u === state.admin.id && p === state.admin.pass) {
+      session = { role: 'admin', id: u };
+      sessionStorage.setItem('kuro_session_v4', JSON.stringify(session));
+      initApp();
+      return;
+    }
+
+    const res = state.resellers.find(r => r.id === u && r.pass === p);
+    if (!res) { showToast('Invalid User ID or Password!'); return; }
+    if (res.banned) { showToast('Account BANNED by Admin!'); return; }
+
+    session = { role: 'reseller', id: res.id };
+    sessionStorage.setItem('kuro_session_v4', JSON.stringify(session));
+    initApp();
+  });
+
+  function logout() {
+    session = null;
+    sessionStorage.removeItem('kuro_session_v4');
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('appShell').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+  }
+
+  function initApp() {
+    if (!session) return;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appShell').style.display = 'block';
+
+    const isAdmin = session.role === 'admin';
+    document.getElementById('roleBadge').textContent = isAdmin ? 'ADMIN' : 'RESELLER';
+    document.getElementById('loggedUserLabel').textContent = '@' + session.id;
+
+    document.getElementById('navResellers').style.display = isAdmin ? 'inline-flex' : 'none';
+    document.getElementById('navSettings').style.display = isAdmin ? 'inline-flex' : 'none';
+    document.getElementById('statResellerCard').style.display = isAdmin ? 'block' : 'none';
+    document.getElementById('btnExport').style.display = isAdmin ? 'inline-flex' : 'none';
+
+    if (!isAdmin) switchTab('tabGen', document.querySelector('.nav-pill'));
+    refreshUI();
+  }
+
+  function switchTab(tabId, btn) {
+    if (session.role !== 'admin' && (tabId === 'tabResellers' || tabId === 'tabSettings')) return;
+    document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  function randomChunk(len) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+
+  function updateCostPreview() {
+    const dur = document.getElementById('keyDuration').value;
+    const qty = Math.max(1, parseInt(document.getElementById('keyQty').value) || 1);
+    if (session.role === 'admin') {
+      document.getElementById('genCostHint').textContent = 'Admin: Unlimited & Auto-Valid';
+    } else {
+      const r = state.resellers.find(x => x.id === session.id);
+      if (r && r.balance === 'unlimited') {
+        document.getElementById('genCostHint').textContent = 'Unlimited Balance (₹0)';
+      } else {
+        const unit = state.prices[dur] || 0;
+        document.getElementById('genCostHint').textContent = `₹${unit}/key • Total: ₹${unit * qty}`;
+      }
+    }
+  }
+
+  function generateKeys() {
+    const dur = document.getElementById('keyDuration').value;
+    const dev = document.getElementById('keyDevices').value;
+    const qty = Math.min(50, Math.max(1, parseInt(document.getElementById('keyQty').value) || 1));
+    const note = document.getElementById('keyNote').value.trim();
+
+    let isKeyActivated = true;
+    if (session.role === 'reseller') {
+      const res = state.resellers.find(r => r.id === session.id);
+      if (!res || res.banned) { logout(); return; }
+      if (res.balance !== 'unlimited') {
+        const totalCost = (state.prices[dur] || 0) * qty;
+        if (res.balance < totalCost) { showToast(`Low Balance! Need ₹${totalCost}`); return; }
+        res.balance -= totalCost;
+      }
+      isKeyActivated = !!res.activated;
+    }
+
+    const created = [];
+    for (let i = 0; i < qty; i++) {
+      const code = `KURO-${randomChunk(4)}-${randomChunk(4)}-${randomChunk(4)}`;
+      state.keys.unshift({
+        key: code, duration: dur, devices: dev, note,
+        creator: session.id, activated: isKeyActivated,
+        status: 'active', deviceBanned: false, hwid: 'UNBOUND'
+      });
+      created.push(code);
+    }
+
+    document.getElementById('genOutputBox').style.display = 'block';
+    document.getElementById('genOutputLabel').textContent = isKeyActivated
+      ? 'Generated (Valid in App):'
+      : 'Generated (Not Activated — Invalid in App):';
+    document.getElementById('genOutputText').value = created.join('\n');
+    saveState();
+    showToast(`${qty} Key(s) Generated!`);
+  }
+
+  function copyText(txt) {
+    navigator.clipboard.writeText(txt);
+    showToast('Copied!');
+  }
+
+  function copyGenerated() { copyText(document.getElementById('genOutputText').value); }
+
+  function setDurationFilter(dur, btn) {
+    currentDurFilter = dur;
+    document.querySelectorAll('.dur-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderKeysTable();
+  }
+
+  function toggleKeyActivation(keyStr) {
+    if (session.role !== 'admin') return;
+    const k = state.keys.find(x => x.key === keyStr);
+    if (!k) return;
+    k.activated = !k.activated;
+    saveState();
+    showToast(k.activated ? 'Key Activated!' : 'Key Deactivated!');
+  }
+
+  function toggleRevokeKey(keyStr) {
+    const k = state.keys.find(x => x.key === keyStr);
+    if (!k) return;
+    k.status = k.status === 'active' ? 'revoked' : 'active';
+    saveState();
+    showToast(k.status === 'revoked' ? 'Key Revoked!' : 'Key Restored!');
+  }
+
+  function toggleDeviceBan(keyStr) {
+    const k = state.keys.find(x => x.key === keyStr);
+    if (!k) return;
+    k.deviceBanned = !k.deviceBanned;
+    saveState();
+    showToast(k.deviceBanned ? 'Device Banned!' : 'Device Unbanned!');
+  }
+
+  function resetHwid(keyStr) {
+    const k = state.keys.find(x => x.key === keyStr);
+    if (!k) return;
+    k.hwid = 'UNBOUND';
+    k.deviceBanned = false;
+    saveState();
+    showToast('Device Reset!');
+  }
+
+  function deleteKey(keyStr) {
+    if (session.role !== 'admin') return;
+    state.keys = state.keys.filter(x => x.key !== keyStr);
+    saveState();
+    showToast('Deleted');
+  }
+
+  function createReseller() {
+    if (session.role !== 'admin') return;
+    const id = document.getElementById('newResId').value.trim();
+    const pass = document.getElementById('newResPass').value.trim();
+    const balRaw = document.getElementById('newResBal').value;
+    const bal = balRaw === 'unlimited' ? 'unlimited' : Math.max(0, parseInt(balRaw) || 0);
+    const activeNow = document.getElementById('newResActive').value === 'true';
+
+    if (!id || !pass) { showToast('Enter ID & Password'); return; }
+    if (id === state.admin.id || state.resellers.some(r => r.id === id)) { showToast('ID exists!'); return; }
+
+    state.resellers.push({ id, pass, balance: bal, activated: activeNow, banned: false });
+    document.getElementById('newResId').value = '';
+    document.getElementById('newResPass').value = '';
+    saveState();
+    showToast(`Reseller ${id} Created!`);
+  }
+
+  function toggleResellerActivation(id) {
+    if (session.role !== 'admin') return;
+    const r = state.resellers.find(x => x.id === id);
+    if (!r) return;
+    if (r.lockedDeactivated) {
+      showToast('This fixed reseller is locked as Deactivated!');
+      return;
+    }
+    r.activated = !r.activated;
+    state.keys.forEach(k => { if (k.creator === id) k.activated = r.activated; });
+    saveState();
+    showToast(r.activated ? `${id} ACTIVATED!` : `${id} DEACTIVATED!`);
+  }
+
+  function addResellerBalance(id) {
+    if (session.role !== 'admin') return;
+    const r = state.resellers.find(x => x.id === id);
+    if (!r || r.balance === 'unlimited') return;
+    const amt = parseInt(prompt(`Add balance (₹) to ${id}:`, '500'));
+    if (isNaN(amt) || amt <= 0) return;
+    r.balance += amt;
+    saveState();
+    showToast(`+₹${amt} added`);
+  }
+
+  function toggleBanReseller(id) {
+    if (session.role !== 'admin') return;
+    const r = state.resellers.find(x => x.id === id);
+    if (!r) return;
+    r.banned = !r.banned;
+    saveState();
+    showToast(r.banned ? 'Reseller Banned!' : 'Reseller Unbanned!');
+  }
+
+  function deleteReseller(id) {
+    if (session.role !== 'admin') return;
+    const r = state.resellers.find(x => x.id === id);
+    if (r && r.lockedDeactivated) { showToast('Default fixed reseller cannot be deleted'); return; }
+    state.resellers = state.resellers.filter(x => x.id !== id);
+    saveState();
+    showToast('Reseller Removed');
+  }
+
+  function savePricing() {
+    if (session.role !== 'admin') return;
+    DURATIONS.forEach(d => {
+      const val = parseInt(document.getElementById('rate_' + d).value);
+      if (!isNaN(val) && val >= 0) state.prices[d] = val;
+    });
+    saveState();
+    showToast('Rates Saved!');
+  }
+
+  function saveAdminCreds() {
+    if (session.role !== 'admin') return;
+    const id = document.getElementById('setAdminId').value.trim();
+    const pass = document.getElementById('setAdminPass').value.trim();
+    if (!id || !pass) return;
+    state.admin = { id, pass };
+    session.id = id;
+    sessionStorage.setItem('kuro_session_v4', JSON.stringify(session));
+    saveState();
+    showToast('Admin Login Updated!');
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'kuro-reseller-data.json';
+    a.click();
+  }
+
+  function refreshUI() {
+    if (!session) return;
+    const isAdmin = session.role === 'admin';
+    const banner = document.getElementById('resellerStatusBanner');
+
+    if (isAdmin) {
+      document.getElementById('balanceDisplay').textContent = '∞';
+      banner.style.display = 'none';
+    } else {
+      const r = state.resellers.find(x => x.id === session.id);
+      if (!r || r.banned) { logout(); return; }
+      document.getElementById('balanceDisplay').textContent = r.balance === 'unlimited' ? '∞' : ('₹' + r.balance);
+      banner.style.display = 'flex';
+      if (r.activated) {
+        banner.className = 'res-banner on';
+        banner.innerHTML = `<span>● You are activated</span><span style="font-size:11px;opacity:0.85;">Keys valid in App</span>`;
+      } else {
+        banner.className = 'res-banner off';
+        banner.innerHTML = `<span>● You are not activated now</span><span style="font-size:11px;opacity:0.9;">Keys inactive until Real Admin activates your account</span>`;
+      }
+    }
+
+    updateCostPreview();
+
+    const visibleKeys = isAdmin ? state.keys : state.keys.filter(k => k.creator === session.id);
+    document.getElementById('statTotalKeys').textContent = visibleKeys.length;
+    document.getElementById('statActiveKeys').textContent = visibleKeys.filter(k => k.activated && k.status === 'active' && !k.deviceBanned).length;
+    document.getElementById('statPendingKeys').textContent = visibleKeys.filter(k => !k.activated && k.status === 'active' && !k.deviceBanned).length;
+    document.getElementById('statBlockedKeys').textContent = visibleKeys.filter(k => k.status === 'revoked' || k.deviceBanned).length;
+    document.getElementById('statResellers').textContent = state.resellers.length;
+
+    document.getElementById('cnt-all').textContent = visibleKeys.length;
+    DURATIONS.forEach(d => {
+      document.getElementById('cnt-' + d).textContent = visibleKeys.filter(k => k.duration === d).length;
+    });
+
+    renderKeysTable();
+    if (isAdmin) { renderResellersTable(); renderSettings(); }
+  }
+
+  function renderKeysTable() {
+    const isAdmin = session.role === 'admin';
+    const q = document.getElementById('searchKeyInput').value.trim().toLowerCase();
+    let list = isAdmin ? state.keys : state.keys.filter(k => k.creator === session.id);
+
+    if (currentDurFilter !== 'all') list = list.filter(k => k.duration === currentDurFilter);
+    if (q) list = list.filter(k => k.key.toLowerCase().includes(q) || k.hwid.toLowerCase().includes(q) || k.creator.toLowerCase().includes(q));
+
+    const tbody = document.getElementById('keysTableBody');
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">No keys found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map(k => {
+      let badge = k.deviceBanned ? '<span class="tag t-ban">DEV BAN</span>'
+        : k.status === 'revoked' ? '<span class="tag t-rev">REVOKED</span>'
+        : !k.activated ? '<span class="tag t-wait">NOT ACTIVATED</span>'
+        : '<span class="tag t-ok">VALID</span>';
+
+      return `
+        <tr>
+          <td><span class="code-pill">${k.key}</span>${k.note ? ` <span style="font-size:10px;color:var(--sub);">(${k.note})</span>` : ''}</td>
+          <td><span class="tag t-dur">${DUR_LABELS[k.duration]}</span> <span style="font-size:10px;color:var(--sub);">${k.devices}D</span></td>
+          <td>${badge}</td>
+          <td style="font-family:monospace;font-size:11px;color:var(--sub);">${k.hwid}</td>
+          <td style="color:var(--sub);">@${k.creator}</td>
+          <td>
+            <div class="acts">
+              <button class="btn btn-xs btn-cyan" onclick="copyText('${k.key}')">Copy</button>
+              ${isAdmin ? `<button class="btn btn-xs ${k.activated ? 'btn-amber' : 'btn-green'}" onclick="toggleKeyActivation('${k.key}')">${k.activated ? 'Deact' : 'Act'}</button>` : ''}
+              <button class="btn btn-xs btn-amber" onclick="toggleRevokeKey('${k.key}')">${k.status === 'active' ? 'Revoke' : 'Unrev'}</button>
+              <button class="btn btn-xs btn-red" onclick="toggleDeviceBan('${k.key}')">${k.deviceBanned ? 'Unban' : 'BanDev'}</button>
+              <button class="btn btn-xs btn-out" onclick="resetHwid('${k.key}')">Rst</button>
+              ${isAdmin ? `<button class="btn btn-xs btn-out" onclick="deleteKey('${k.key}')">X</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderResellersTable() {
+    const tbody = document.getElementById('resellersTableBody');
+    tbody.innerHTML = state.resellers.map(r => {
+      const count = state.keys.filter(k => k.creator === r.id).length;
+      const balText = r.balance === 'unlimited' ? '∞' : ('₹' + r.balance);
+      return `
+        <tr>
+          <td><b>${r.id}</b></td>
+          <td><span class="code-pill" style="color:var(--c-res)">${r.pass}</span></td>
+          <td style="color:var(--green);font-weight:700;">${balText}</td>
+          <td>${count}</td>
+          <td>${r.activated ? '<span class="tag t-ok">ACTIVATED</span>' : '<span class="tag t-wait">NOT ACTIVATED</span>'}</td>
+          <td>${r.banned ? '<span class="tag t-ban">BANNED</span>' : '<span class="tag t-ok">OK</span>'}</td>
+          <td>
+            <div class="acts">
+              <button class="btn btn-xs ${r.activated ? 'btn-amber' : 'btn-green'}" onclick="toggleResellerActivation('${r.id}')">${r.lockedDeactivated ? 'Locked Off' : (r.activated ? 'Deactivate' : 'Activate')}</button>
+              ${r.balance !== 'unlimited' ? `<button class="btn btn-xs btn-out" onclick="addResellerBalance('${r.id}')">+₹</button>` : ''}
+              <button class="btn btn-xs btn-cyan" onclick="copyText('ID: ${r.id} | Pass: ${r.pass}')">Copy</button>
+              <button class="btn btn-xs btn-red" onclick="toggleBanReseller('${r.id}')">${r.banned ? 'Unban' : 'Ban'}</button>
+              ${!r.lockedDeactivated ? `<button class="btn btn-xs btn-out" onclick="deleteReseller('${r.id}')">X</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderSettings() {
+    document.getElementById('setAdminId').value = state.admin.id;
+    document.getElementById('setAdminPass').value = state.admin.pass;
+    document.getElementById('pricingInputs').innerHTML = DURATIONS.map(d => `
+      <div class="fg">
+        <label>${DUR_LABELS[d]} (₹)</label>
+        <input type="number" id="rate_${d}" class="fc" value="${state.prices[d]}">
+      </div>
+    `).join('');
+  }
+
+  if (session) initApp();
+</script>
+</body>
+</html>
