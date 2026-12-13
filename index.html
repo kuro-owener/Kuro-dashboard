@@ -3,22 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kuro Engine — Carrom Pool License & Reseller Panel</title>
+<title>Kuro Engine — Carrom Pool Cloud License & Reseller Panel</title>
 <style>
   :root {
-    --bg: #080a0f;
-    --surface: #0f131c;
-    --card: #141a26;
-    --input: #1b2232;
-    --border: #263147;
-    --text: #f1f5f9;
-    --sub: #94a3b8;
-    --muted: #64748b;
+    --bg: #111317;
+    --surface: #181b20;
+    --card: #1e2228;
+    --input: #262b33;
+    --border: #323842;
+    --text: #f3f4f6;
+    --sub: #9ca3af;
+    --muted: #6b7280;
 
-    --c-kuro: #38bdf8;
-    --c-game: #f43f5e;
+    --c-kuro: #e87761;
+    --c-kuro-dark: #c95d48;
+    --c-game: #f59e0b;
     --c-res: #a855f7;
-    --c-set: #f59e0b;
+    --c-set: #38bdf8;
     --green: #10b981;
     --red: #ef4444;
   }
@@ -27,21 +28,21 @@
   button, input, select { font-family: inherit; }
 
   .logo-sm {
-    width: 36px; height: 36px; border-radius: 10px;
-    background: #0d121d; border: 1px solid rgba(56,189,248,0.4);
-    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    font-weight: 900; color: var(--c-kuro); font-size: 18px;
+    width: 38px; height: 38px; border-radius: 10px;
+    background: #23262b; border: 1px solid rgba(232,119,97,0.45);
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;
   }
-  .logo-lg { width: 64px; height: 64px; border-radius: 18px; box-shadow: 0 0 25px rgba(56,189,248,0.22); font-size: 28px; }
+  .logo-lg { width: 78px; height: 78px; border-radius: 18px; box-shadow: 0 0 28px rgba(232,119,97,0.28); }
+  .logo-sm img, .logo-lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   #loginScreen {
     min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
-    background: radial-gradient(circle at top, rgba(56,189,248,0.15), transparent 55%), var(--bg);
+    background: radial-gradient(circle at top, rgba(232,119,97,0.16), transparent 55%), var(--bg);
   }
   .login-box {
     width: 100%; max-width: 350px; background: var(--card);
     border: 1px solid var(--border); border-radius: 16px; padding: 24px 20px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.75);
   }
   .login-head { text-align: center; margin-bottom: 20px; }
   .login-head h1 { font-size: 20px; font-weight: 800; margin-top: 10px; letter-spacing: 0.6px; }
@@ -51,10 +52,10 @@
   .sync-pill {
     display: inline-flex; align-items: center; gap: 5px;
     font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 99px;
-    margin-top: 8px; background: rgba(56,189,248,0.12); color: var(--c-kuro);
-    border: 1px solid rgba(56,189,248,0.3);
+    margin-top: 8px; background: rgba(232,119,97,0.14); color: var(--c-kuro);
+    border: 1px solid rgba(232,119,97,0.32);
   }
-  .sync-pill.warn { background: rgba(245,158,11,0.14); color: var(--c-set); border-color: rgba(245,158,11,0.35); }
+  .sync-pill.warn { background: rgba(245,158,11,0.14); color: var(--c-game); border-color: rgba(245,158,11,0.35); }
 
   .fg { margin-bottom: 12px; }
   .fg label { display: block; font-size: 10px; font-weight: 700; color: var(--sub); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.6px; }
@@ -73,19 +74,19 @@
   .btn:active { transform: scale(0.97); }
   .btn-full { width: 100%; padding: 10px; font-size: 13px; }
   .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
-  .btn-kuro { background: var(--c-kuro); color: #05111a; }
+  .btn-kuro { background: var(--c-kuro); color: #141110; }
   .btn-res { background: var(--c-res); color: #fff; }
-  .btn-set { background: var(--c-set); color: #111; }
+  .btn-set { background: var(--c-set); color: #08121a; }
   .btn-out { background: var(--input); border: 1px solid var(--border); color: var(--text); }
   .btn-green { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
   .btn-red { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
-  .btn-amber { background: rgba(245,158,11,0.15); color: var(--c-set); border: 1px solid rgba(245,158,11,0.3); }
-  .btn-cyan { background: rgba(56,189,248,0.15); color: var(--c-kuro); border: 1px solid rgba(56,189,248,0.3); }
+  .btn-amber { background: rgba(245,158,11,0.15); color: var(--c-game); border: 1px solid rgba(245,158,11,0.3); }
+  .btn-coral { background: rgba(232,119,97,0.16); color: var(--c-kuro); border: 1px solid rgba(232,119,97,0.35); }
 
   #appShell { display: none; }
   .topbar {
     position: sticky; top: 0; z-index: 40;
-    background: rgba(15, 19, 28, 0.92); backdrop-filter: blur(10px);
+    background: rgba(24, 27, 32, 0.94); backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border); padding: 8px 12px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
@@ -94,7 +95,7 @@
   .brand-name span { color: var(--c-kuro); }
   .role-tag {
     font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px;
-    background: rgba(56,189,248,0.16); color: var(--c-kuro); text-transform: uppercase;
+    background: rgba(232,119,97,0.18); color: var(--c-kuro); text-transform: uppercase;
   }
   .top-right { display: flex; align-items: center; gap: 6px; }
   .bal-chip {
@@ -115,10 +116,10 @@
   }
   .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
 
-  .nav-pill[data-color="gen"].active { background: rgba(56,189,248,0.16); color: var(--c-kuro); border-color: var(--c-kuro); }
+  .nav-pill[data-color="gen"].active { background: rgba(232,119,97,0.18); color: var(--c-kuro); border-color: var(--c-kuro); }
   .nav-pill[data-color="keys"].active { background: rgba(16,185,129,0.16); color: var(--green); border-color: var(--green); }
   .nav-pill[data-color="res"].active { background: rgba(168,85,247,0.16); color: var(--c-res); border-color: var(--c-res); }
-  .nav-pill[data-color="set"].active { background: rgba(245,158,11,0.16); color: var(--c-set); border-color: var(--c-set); }
+  .nav-pill[data-color="set"].active { background: rgba(56,189,248,0.16); color: var(--c-set); border-color: var(--c-set); }
 
   .wrap { max-width: 1100px; margin: 0 auto; padding: 12px; }
   .sec { display: none; }
@@ -130,7 +131,7 @@
     font-size: 12px; font-weight: 700;
   }
   .res-banner.on { background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35); color: var(--green); }
-  .res-banner.off { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4); color: var(--c-set); }
+  .res-banner.off { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4); color: var(--c-game); }
 
   .stats-row {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
@@ -142,14 +143,14 @@
   }
   .st-box.c-kuro { border-left-color: var(--c-kuro); }
   .st-box.c-ok { border-left-color: var(--green); }
-  .st-box.c-wait { border-left-color: var(--c-set); }
+  .st-box.c-wait { border-left-color: var(--c-game); }
   .st-box.c-res { border-left-color: var(--c-res); }
   .st-lbl { font-size: 10px; color: var(--sub); font-weight: 600; text-transform: uppercase; }
   .st-num { font-size: 18px; font-weight: 800; margin-top: 2px; }
 
   .game-pill-banner {
-    background: rgba(244,63,94,0.14); border: 1px solid rgba(244,63,94,0.35);
-    color: var(--c-game); border-radius: 9px; padding: 8px 12px;
+    background: rgba(232,119,97,0.14); border: 1px solid rgba(232,119,97,0.35);
+    color: var(--c-kuro); border-radius: 9px; padding: 8px 12px;
     margin-bottom: 11px; font-size: 12px; font-weight: 800;
     display: flex; align-items: center; justify-content: space-between;
   }
@@ -177,7 +178,7 @@
     cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
   }
   .chip span { background: rgba(255,255,255,0.08); padding: 0 5px; border-radius: 4px; font-size: 10px; }
-  .chip.active { background: var(--c-kuro); color: #05111a; border-color: var(--c-kuro); }
+  .chip.active { background: var(--c-kuro); color: #141110; border-color: var(--c-kuro); }
   .chip.active span { background: rgba(0,0,0,0.22); color: #000; }
 
   .tbl-box { overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; }
@@ -193,10 +194,10 @@
   }
   .tag { padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 800; display: inline-block; }
   .t-ok { background: rgba(16,185,129,0.15); color: var(--green); }
-  .t-wait { background: rgba(245,158,11,0.15); color: var(--c-set); }
+  .t-wait { background: rgba(245,158,11,0.15); color: var(--c-game); }
   .t-rev { background: rgba(148,163,184,0.15); color: var(--sub); }
   .t-ban { background: rgba(239,68,68,0.15); color: var(--red); }
-  .t-game { background: rgba(244,63,94,0.16); color: var(--c-game); }
+  .t-game { background: rgba(232,119,97,0.18); color: var(--c-kuro); }
 
   .acts { display: flex; gap: 4px; flex-wrap: nowrap; }
 
@@ -211,7 +212,7 @@
 
   #toast {
     position: fixed; bottom: 16px; right: 16px; z-index: 99;
-    background: #161e2e; color: #fff; border-left: 3px solid var(--c-kuro);
+    background: #23262b; color: #fff; border-left: 3px solid var(--c-kuro);
     padding: 9px 14px; border-radius: 8px; font-size: 12px; font-weight: 700;
     box-shadow: 0 8px 25px rgba(0,0,0,0.65); display: none;
   }
@@ -219,11 +220,23 @@
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="kuro-emblem">
+      <rect width="120" height="120" rx="26" fill="#23262b"/>
+      <path d="M24 30 L47 14 L47 46 L36 56 L47 68 L47 104 L24 88 Z" fill="#e87761"/>
+      <path d="M53 48 L76 28 L98 28 L66 56 L98 92 L76 92 L53 68 Z" fill="#e87761"/>
+    </g>
+  </defs>
+</svg>
+
 <!-- LOGIN SCREEN -->
 <div id="loginScreen">
   <div class="login-box">
     <div class="login-head">
-      <div class="logo-sm logo-lg">K</div>
+      <div class="logo-sm logo-lg">
+        <svg viewBox="0 0 120 120" width="78" height="78"><use href="#kuro-emblem"/></svg>
+      </div>
       <h1>KURO <span>ENGINE</span></h1>
       <p>Carrom Pool Cloud License & Reseller Panel</p>
       <div class="sync-pill" id="loginSyncBadge">● Connecting Cloud...</div>
@@ -246,7 +259,9 @@
 <div id="appShell">
   <div class="topbar">
     <div class="brand">
-      <div class="logo-sm">K</div>
+      <div class="logo-sm">
+        <svg viewBox="0 0 120 120" width="38" height="38"><use href="#kuro-emblem"/></svg>
+      </div>
       <div>
         <div class="brand-name">KURO <span>ENGINE</span></div>
         <div style="display:flex;align-items:center;gap:5px;">
@@ -257,7 +272,7 @@
     </div>
     <div class="top-right">
       <div class="bal-chip">Bal: <b id="balanceDisplay">∞</b></div>
-      <button class="btn btn-xs btn-cyan" onclick="syncFromCloud(true)">Sync</button>
+      <button class="btn btn-xs btn-coral" onclick="syncFromCloud(true)">Sync</button>
       <button class="btn btn-xs btn-red" onclick="logout()">Exit</button>
     </div>
   </div>
@@ -291,7 +306,7 @@
       </div>
       <div class="st-box c-wait">
         <div class="st-lbl">Not Activated</div>
-        <div class="st-num" style="color:var(--c-set)" id="statWaitKeys">0</div>
+        <div class="st-num" style="color:var(--c-game)" id="statWaitKeys">0</div>
       </div>
       <div class="st-box c-res" id="statResellerCard">
         <div class="st-lbl">Resellers</div>
@@ -480,21 +495,22 @@
   };
 
   const DEFAULT_STATE = {
-    admin: { id: 'soheladmin', pass: 'kuroadmin' },
+    admin: { id: 'soheladmin', pass: 'skadmin' },
     gameName: 'Carrom Pool',
     prices: { '1': 30, '3': 70, '7': 130, '15': 220, '30': 380, '90': 850, 'lifetime': 1600 },
     resellers: [],
-    keys: []
+    keys: [],
+    cleanKuroV2: true
   };
 
-  let state = JSON.parse(localStorage.getItem('kuro_carrom_db_v1')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
-  let session = JSON.parse(sessionStorage.getItem('kuro_carrom_sess_v1')) || null;
+  let state = JSON.parse(localStorage.getItem('kuro_carrom_db_v2')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
+  let session = JSON.parse(sessionStorage.getItem('kuro_carrom_sess_v2')) || null;
   let currentDurFilter = 'all';
 
   function normalizeState() {
     if (!Array.isArray(state.resellers)) state.resellers = [];
     if (!Array.isArray(state.keys)) state.keys = [];
-    if (!state.admin) state.admin = { id: 'soheladmin', pass: 'kuroadmin' };
+    if (!state.admin) state.admin = { id: 'soheladmin', pass: 'skadmin' };
     if (!state.prices) state.prices = DEFAULT_STATE.prices;
     state.gameName = 'Carrom Pool';
   }
@@ -507,11 +523,13 @@
       const res = await fetch(`${baseUrl}/kuro_panel.json?t=${Date.now()}`);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const remote = await res.json();
-      if (remote && typeof remote === 'object') {
+      if (remote && typeof remote === 'object' && remote.cleanKuroV2 === true) {
         state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...remote };
         normalizeState();
-        localStorage.setItem('kuro_carrom_db_v1', JSON.stringify(state));
+        localStorage.setItem('kuro_carrom_db_v2', JSON.stringify(state));
       } else {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        localStorage.setItem('kuro_carrom_db_v2', JSON.stringify(state));
         await pushToCloud();
       }
       if (badge) {
@@ -534,6 +552,7 @@
   async function pushToCloud() {
     const baseUrl = EMBEDDED_FIREBASE_URL.replace(/\/+$/, '');
     try {
+      state.cleanKuroV2 = true;
       await fetch(`${baseUrl}/kuro_panel.json`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -546,7 +565,7 @@
 
   async function saveState() {
     normalizeState();
-    localStorage.setItem('kuro_carrom_db_v1', JSON.stringify(state));
+    localStorage.setItem('kuro_carrom_db_v2', JSON.stringify(state));
     refreshUI();
     await pushToCloud();
   }
@@ -575,7 +594,7 @@
 
     if (u === state.admin.id && p === state.admin.pass) {
       session = { role: 'admin', id: u };
-      sessionStorage.setItem('kuro_carrom_sess_v1', JSON.stringify(session));
+      sessionStorage.setItem('kuro_carrom_sess_v2', JSON.stringify(session));
       initApp();
       return;
     }
@@ -585,13 +604,13 @@
     if (res.banned) { showToast('Account BANNED by Admin!'); return; }
 
     session = { role: 'reseller', id: res.id };
-    sessionStorage.setItem('kuro_carrom_sess_v1', JSON.stringify(session));
+    sessionStorage.setItem('kuro_carrom_sess_v2', JSON.stringify(session));
     initApp();
   });
 
   function logout() {
     session = null;
-    sessionStorage.removeItem('kuro_carrom_sess_v1');
+    sessionStorage.removeItem('kuro_carrom_sess_v2');
     document.getElementById('loginUser').value = '';
     document.getElementById('loginPass').value = '';
     document.getElementById('appShell').style.display = 'none';
@@ -816,7 +835,7 @@
     if (!id || !pass) return;
     state.admin = { id, pass };
     session.id = id;
-    sessionStorage.setItem('kuro_carrom_sess_v1', JSON.stringify(session));
+    sessionStorage.setItem('kuro_carrom_sess_v2', JSON.stringify(session));
     await saveState();
     showToast('Admin Login Updated!');
   }
@@ -890,7 +909,7 @@
           <td style="color:var(--sub);">@${k.creator}</td>
           <td>
             <div class="acts">
-              <button class="btn btn-xs btn-cyan" onclick="copyText('${k.key}')">Copy</button>
+              <button class="btn btn-xs btn-coral" onclick="copyText('${k.key}')">Copy</button>
               ${isAdmin ? `<button class="btn btn-xs ${k.activated ? 'btn-amber' : 'btn-green'}" onclick="toggleKeyActivation('${k.key}')">${k.activated ? 'Deact' : 'Act'}</button>` : ''}
               <button class="btn btn-xs btn-amber" onclick="toggleRevokeKey('${k.key}')">${k.status === 'active' ? 'Revoke' : 'Unrev'}</button>
               <button class="btn btn-xs btn-red" onclick="toggleDeviceBan('${k.key}')">${k.deviceBanned ? 'Unban' : 'BanDev'}</button>
@@ -924,7 +943,7 @@
             <div class="acts">
               <button class="btn btn-xs ${r.activated ? 'btn-amber' : 'btn-green'}" onclick="toggleResellerActivation('${r.id}')">${r.activated ? 'Deactivate' : 'Activate'}</button>
               ${r.balance !== 'unlimited' ? `<button class="btn btn-xs btn-out" onclick="addResellerBalance('${r.id}')">+₹</button>` : ''}
-              <button class="btn btn-xs btn-cyan" onclick="copyText('ID: ${r.id} | Pass: ${r.pass}')">Copy</button>
+              <button class="btn btn-xs btn-coral" onclick="copyText('ID: ${r.id} | Pass: ${r.pass}')">Copy</button>
               <button class="btn btn-xs btn-red" onclick="toggleBanReseller('${r.id}')">${r.banned ? 'Unban' : 'Ban'}</button>
               <button class="btn btn-xs btn-out" onclick="deleteReseller('${r.id}')">X</button>
             </div>
